@@ -3,7 +3,7 @@ import { AnimatePresence, motion } from 'framer-motion';
 import confetti from 'canvas-confetti';
 import DropZone from './DropZone';
 import DraggableNumber from './DraggableNumber';
-import { generatePair } from '../utils/math';
+import { generateAllNumbers } from '../utils/math';
 
 export default function GameBoard() {
   const [numbers, setNumbers] = useState([]);
@@ -25,7 +25,7 @@ export default function GameBoard() {
     setTimeLeft(customTime);
     setIsPlaying(true);
     setGameOver(false);
-    setNumbers(generatePair(1000));
+    setNumbers(generateAllNumbers());
   };
 
   useEffect(() => {
@@ -38,23 +38,14 @@ export default function GameBoard() {
       setIsPlaying(false);
       setGameOver(true);
     }
+    if (isPlaying && numbers.length === 0) {
+      setIsPlaying(false);
+      setGameOver(true);
+    }
     return () => clearInterval(timer);
-  }, [isPlaying, timeLeft]);
+  }, [isPlaying, timeLeft, numbers.length]);
 
   // Watch for empty numbers array to spawn new pair
-  useEffect(() => {
-    let spawnInterval;
-    if (isPlaying && timeLeft > 0) {
-      spawnInterval = setInterval(() => {
-        setNumbers((prev) => {
-          if (prev.length >= 30) return prev;
-          return [...prev, ...generatePair(1000)];
-        });
-      }, 1000);
-    }
-    return () => clearInterval(spawnInterval);
-  }, [isPlaying, timeLeft]);
-
   // Check collision using DOM bounding rects
   const checkCollision = (x, y, ref) => {
     if (!ref.current) return false;
@@ -189,7 +180,9 @@ export default function GameBoard() {
 
       {gameOver && (
         <div className="game-over">
-          <h1 style={{ fontSize: '4rem', color: '#ff4545', textShadow: '0 0 20px #ff4545' }}>HẾT GIỜ!</h1>
+          <h1 style={{ fontSize: '4rem', color: numbers.length === 0 ? '#45f3ff' : '#ff4545', textShadow: `0 0 20px ${numbers.length === 0 ? '#45f3ff' : '#ff4545'}` }}>
+            {numbers.length === 0 ? 'HOÀN THÀNH!' : 'HẾT GIỜ!'}
+          </h1>
           <div style={{ display: 'flex', gap: '40px', marginTop: '20px', fontSize: '2rem' }}>
             <div style={{color: '#45f3ff', textAlign: 'center'}}>
               <div>Đội Nguyên Tố</div>

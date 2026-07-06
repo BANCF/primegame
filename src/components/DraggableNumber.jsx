@@ -8,8 +8,8 @@ export default function DraggableNumber({ item, onDrop, containerRef }) {
   const [startPos] = useState(() => {
     const w = typeof window !== 'undefined' ? window.innerWidth : 1000;
     const h = typeof window !== 'undefined' ? window.innerHeight : 800;
-    const x = (Math.random() - 0.5) * (w - 300); 
-    const y = (Math.random() - 0.5) * (h - 300); 
+    const x = (Math.random() - 0.5) * (w - 100); 
+    const y = (Math.random() - 0.5) * (h - 100); 
     return { x, y };
   });
 
@@ -20,8 +20,8 @@ export default function DraggableNumber({ item, onDrop, containerRef }) {
         const w = typeof window !== 'undefined' ? window.innerWidth : 1000;
         const h = typeof window !== 'undefined' ? window.innerHeight : 800;
         await controls.start({
-          x: (Math.random() - 0.5) * (w - 300),
-          y: (Math.random() - 0.5) * (h - 300),
+          x: (Math.random() - 0.5) * (w - 100),
+          y: (Math.random() - 0.5) * (h - 100),
           transition: { duration: 8 + Math.random() * 7, ease: "linear" }
         });
       }
@@ -50,6 +50,9 @@ export default function DraggableNumber({ item, onDrop, containerRef }) {
     >
       <motion.div
         className="number-asteroid"
+        style={{
+          background: item.color ? `radial-gradient(circle at 30% 30%, ${item.color[0]}, ${item.color[1]})` : undefined
+        }}
         drag
         dragSnapToOrigin={true}
         dragConstraints={containerRef}

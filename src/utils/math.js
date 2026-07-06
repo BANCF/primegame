@@ -1,53 +1,45 @@
-export function isPrime(num) {
-  if (num <= 1) return false;
-  if (num <= 3) return true;
-  if (num % 2 === 0 || num % 3 === 0) return false;
-  let i = 5;
-  while (i * i <= num) {
-    if (num % i === 0 || num % (i + 2) === 0) return false;
-    i += 6;
-  }
-  return true;
-}
-
 export function getRandomInt(min, max) {
   return Math.floor(Math.random() * (max - min + 1)) + min;
 }
 
-// Generate a pair: one prime, one composite
-export function generatePair(maxLimit = 1000) {
-  let prime, composite;
+const PRIMES = [43, 47, 53, 59, 61, 67, 71, 73, 79, 83, 89, 97, 101, 573, 2027];
+const COMPOSITES = [51, 55, 57, 63, 65, 69, 75, 77, 81, 85, 87, 91, 576, 2026];
+const COLORS = [
+  ['#ff7eb3', '#ff758c'],
+  ['#84fab0', '#8fd3f4'],
+  ['#a18cd1', '#fbc2eb'],
+  ['#fccb90', '#d57eeb'],
+  ['#e0c3fc', '#8ec5fc'],
+  ['#4facfe', '#00f2fe'],
+  ['#fa709a', '#fee140']
+];
+
+export function generateAllNumbers() {
+  const allNumbers = [];
   
-  // Find a prime
-  while (true) {
-    let num = getRandomInt(10, maxLimit);
-    if (isPrime(num)) {
-      prime = num;
-      break;
-    }
+  PRIMES.forEach(p => {
+    allNumbers.push({
+      id: crypto.randomUUID(),
+      value: p,
+      isPrime: true,
+      color: COLORS[getRandomInt(0, COLORS.length - 1)]
+    });
+  });
+
+  COMPOSITES.forEach(c => {
+    allNumbers.push({
+      id: crypto.randomUUID(),
+      value: c,
+      isPrime: false,
+      color: COLORS[getRandomInt(0, COLORS.length - 1)]
+    });
+  });
+
+  // Shuffle the array
+  for (let i = allNumbers.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [allNumbers[i], allNumbers[j]] = [allNumbers[j], allNumbers[i]];
   }
 
-  // Find a composite
-  while (true) {
-    let num = getRandomInt(10, maxLimit);
-    if (!isPrime(num) && num > 1) {
-      composite = num;
-      break;
-    }
-  }
-
-  // Shuffle them
-  const isPrimeFirst = Math.random() > 0.5;
-  return [
-    {
-      id: crypto.randomUUID(),
-      value: isPrimeFirst ? prime : composite,
-      isPrime: isPrimeFirst
-    },
-    {
-      id: crypto.randomUUID(),
-      value: isPrimeFirst ? composite : prime,
-      isPrime: !isPrimeFirst
-    }
-  ];
+  return allNumbers;
 }
